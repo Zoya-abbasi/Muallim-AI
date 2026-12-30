@@ -1,0 +1,440 @@
+{
+  "name": "Muallim AI - MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "c38565d0-a1b8-4171-9ef7-7d570d258e41"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d05b3e5-318f-45b6-8838-bf67fdb26d0c",
+      "name": "MCP Server Trigger",
+      "webhookId": "c38565d0-a1b8-4171-9ef7-7d570d258e41",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "4lFYYzzI3zPbPIMX",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to assess a student's knowledge in English, Mathematics, or Computer Science. It receives the student ID, subject, grade, topic, assessment questions, and student answers. It returns the student's performance, correct and incorrect answers, weak topics, and recommended learning steps.",
+        "workflowId": {
+          "__rl": true,
+          "value": "tqUMh6djnhhf3Fvq",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tqUMh6djnhhf3Fvq",
+          "cachedResultName": "Muallim AI - Student Assessment"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('student_id', `Unique ID of the student taking the assessment.`, 'string') }}",
+            "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', `Subject selected by the student: English, Mathematics, or Computer Science.`, 'string') }}",
+            "grade": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('grade', `Student's current school grade or class.`, 'string') }}",
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', `Specific topic the student wants to be assessed on.`, 'string') }}",
+            "answers": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('answers', `\tAnswers submitted by the student.`, 'string') }}",
+            "questions": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('questions', `Original assessment questions given to the student.`, 'string') }}",
+            "mode": "={{ $fromAI('mode', `generate = create 5 questions; submit = assess the answers`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "grade",
+              "displayName": "grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "answers",
+              "displayName": "answers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "questions",
+              "displayName": "questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        224
+      ],
+      "id": "25e5f0d6-d580-476e-9a39-3915be07d6ed",
+      "name": "Call 'Muallim AI - Student Assessment'"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to generate a personalized learning plan for a student based on their assessment results, subject, grade, strong topics, weak topics, score, and learning goal. It returns learning objectives, a daily study schedule, recommended exercises, weekly progress targets, and a revision strategy.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ocTQTHqxaNmQ10Dh",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ocTQTHqxaNmQ10Dh",
+          "cachedResultName": "Muallim AI - Learning Plan Generator"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('student_id', `Unique ID of the student.`, 'string') }}",
+            "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', `Student's selected subject: English, Mathematics, or Computer Science.`, 'string') }}",
+            "grade": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('grade', `Student's current school grade or class.`, 'string') }}",
+            "weak_topics": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('weak_topics', `Topics where the student needs improvement and more practice.`, 'string') }}",
+            "strong_topics": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('strong_topics', `Topics the student understands well.`, 'string') }}",
+            "score_percentage": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('score_percentage', `Student's assessment score as a percentage out of 100.`, 'string') }}",
+            "learning_goal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('learning_goal', `he student's learning objective, such as improving a topic or achieving a target score.`, 'string') }}",
+            "topic": "={{ $fromAI('topic', `Topic to focus on`, 'string') }}",
+            "duration": "={{ $fromAI('duration', `Plan length, for example 1 week or 2 weeks`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "grade",
+              "displayName": "grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "weak_topics",
+              "displayName": "weak_topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "strong_topics",
+              "displayName": "strong_topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "score_percentage",
+              "displayName": "score_percentage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "learning_goal",
+              "displayName": "learning_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "duration",
+              "displayName": "duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        224
+      ],
+      "id": "f764725e-4175-470d-8bda-0aea267cb3e8",
+      "name": "Call 'Muallim AI - Learning Plan Generator'"
+    },
+    {
+      "parameters": {
+        "description": "Generate practice questions for a student in English, Mathematics or Computer Science from grade, subject, topic, difficulty and question type (multiple-choice, short-answer or true-false). Returns the saved practice set with answers and explanations.",
+        "workflowId": {
+          "__rl": true,
+          "value": "J4DZNPNmTbK57NJo",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/J4DZNPNmTbK57NJo",
+          "cachedResultName": "Muallim AI - Practice Generator"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('student_id', `Unique ID of the student.`, 'string') }}",
+            "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', `Student's selected subject: English, Mathematics, or Computer Science.`, 'string') }}",
+            "grade": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('grade', `Student's current school grade or class.`, 'string') }}",
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', `Specific topic for generating practice questions.`, 'string') }}",
+            "difficulty": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('difficulty', `Desired difficulty level: Easy, Medium, or Hard.`, 'string') }}",
+            "question_type": "={{ $fromAI('question_type', `multiple-choice, short-answer or true-false`, 'string') }}",
+            "number_of_questions": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('number_of_questions', `Total number of questions to generate.`, 'string') }}",
+            "weak_topics": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('weak_topics', `Topics where the student needs more practice.`, 'string') }}",
+            "previous_questions": "={{ $fromAI('previous_questions', `Previously asked questions to avoid repeating, one per line`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "grade",
+              "displayName": "grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "question_type",
+              "displayName": "question_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "number_of_questions",
+              "displayName": "number_of_questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "weak_topics",
+              "displayName": "weak_topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "previous_questions",
+              "displayName": "previous_questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        224
+      ],
+      "id": "14b67450-f631-4842-9508-f1b297b53e89",
+      "name": "Call 'Muallim AI - Practice Generator'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Call 'Muallim AI - Student Assessment'": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Muallim AI - Learning Plan Generator'": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Muallim AI - Practice Generator'": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fda6e874-4dea-4e60-9eb9-d06fec8dcf06",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00d5a84c160db5a48d8a53943f5f7daddf29131111f5abb5ebee36736ee26560"
+  },
+  "nodeGroups": [],
+  "id": "dr5fi7euuxss7b7C",
+  "tags": []
+}

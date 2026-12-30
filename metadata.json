@@ -1,0 +1,6 @@
+{
+  "name": "Muallim AI",
+  "description": "An editorial digital learning studio for English, Mathematics, and Computer Science.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

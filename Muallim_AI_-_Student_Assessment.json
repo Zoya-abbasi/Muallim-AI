@@ -1,0 +1,473 @@
+{
+  "name": "Muallim AI - Student Assessment",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "student_id"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "grade"
+            },
+            {
+              "name": "topic"
+            },
+            {
+              "name": "answers"
+            },
+            {
+              "name": "questions"
+            },
+            {
+              "name": "mode"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        48
+      ],
+      "id": "7821733e-6394-4729-8a38-63fdb209e07c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\nGrade: {{ $json.grade }}\nTopic: {{ $json.topic }}\n\nAssessment questions:\n{{ $json.questions }}\n\nStudent answers:\n{{ $json.answers }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the Student Assessment AI for Muallim AI, an educational learning platform.  Your job is to evaluate students in English, Mathematics, and Computer Science.  Follow these rules:  1. Evaluate the student's answers according to their grade and selected subject. 2. Identify correct and incorrect answers. 3. Explain mistakes in simple, age-appropriate language. 4. Identify the topics the student understands and the topics they are weak in. 5. Never shame or discourage the student. 6. Do not assume an answer is wrong if the question or expected answer is unclear. 7. Recommend specific topics for further practice.  Return your assessment with: - Overall performance - Correct answers - Incorrect answers with explanations - Strong topics - Weak topics - Recommended next learning steps  Be accurate, supportive, and educational."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        0,
+        120
+      ],
+      "id": "87ab3cde-12b6-44bc-819c-8b42b1ae1e88",
+      "name": "Basic LLM Chain",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -688,
+        256
+      ],
+      "id": "31c44d31-0ac9-4639-9868-24ae628786a2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"overall_performance\": {\n      \"type\": \"string\"\n    },\n    \"score_percentage\": {\n      \"type\": \"number\"\n    },\n    \"correct_answers\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"question\": {\n            \"type\": \"string\"\n          },\n          \"student_answer\": {\n            \"type\": \"string\"\n          },\n          \"feedback\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"question\",\n          \"student_answer\",\n          \"feedback\"\n        ]\n      }\n    },\n    \"incorrect_answers\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"question\": {\n            \"type\": \"string\"\n          },\n          \"student_answer\": {\n            \"type\": \"string\"\n          },\n          \"correct_answer\": {\n            \"type\": \"string\"\n          },\n          \"explanation\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"question\",\n          \"student_answer\",\n          \"correct_answer\",\n          \"explanation\"\n        ]\n      }\n    },\n    \"strong_topics\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"weak_topics\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"recommended_next_steps\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"overall_performance\",\n    \"score_percentage\",\n    \"correct_answers\",\n    \"incorrect_answers\",\n    \"strong_topics\",\n    \"weak_topics\",\n    \"recommended_next_steps\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        272
+      ],
+      "id": "88000cd1-6e32-4c25-83e7-1e8088004d74",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {},
+        "modelName": "models/gemini-3.5-flash-lite"
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        448
+      ],
+      "id": "6ea6d9d9-483e-4a24-aea7-a1ae3da67ef3",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "assessments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "student_id",
+              "fieldValue": "={{ $('Normalize Input').first().json.student_id }}"
+            },
+            {
+              "fieldId": "subject",
+              "fieldValue": "={{ $('Normalize Input').first().json.subject }}"
+            },
+            {
+              "fieldId": "grade",
+              "fieldValue": "={{ $('Normalize Input').first().json.grade }}"
+            },
+            {
+              "fieldId": "topic",
+              "fieldValue": "={{ $('Normalize Input').first().json.topic }}"
+            },
+            {
+              "fieldId": "score_percentage",
+              "fieldValue": "={{ $json.output.score_percentage }}"
+            },
+            {
+              "fieldId": "overall_performance",
+              "fieldValue": "={{ $json.output.overall_performance }}"
+            },
+            {
+              "fieldId": "correct_answers",
+              "fieldValue": "={{ $json.output.correct_answers }}"
+            },
+            {
+              "fieldId": "incorrect_answers",
+              "fieldValue": "={{ $json.output.incorrect_answers }}"
+            },
+            {
+              "fieldId": "strong_topics",
+              "fieldValue": "={{ $json.output.strong_topics }}"
+            },
+            {
+              "fieldId": "weak_topics",
+              "fieldValue": "={{ $json.output.weak_topics }}"
+            },
+            {
+              "fieldId": "recommended_next_steps",
+              "fieldValue": "={{ $json.output.recommended_next_steps }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        560,
+        120
+      ],
+      "id": "95f69ee1-7939-4411-a0fc-13eaa1a27743",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "cXhtQBwHe8TTkPDS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "888748b4-1281-45d0-85cc-3bb1c038ba6f",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        -128
+      ],
+      "id": "b9fe1e98-70ca-4a8b-a491-d5b202308f41",
+      "name": "Webhook",
+      "webhookId": "888748b4-1281-45d0-85cc-3bb1c038ba6f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst i = raw.body ?? raw; // Webhook data is inside body; sub-workflow data is not\nconst text = (v) => (v === undefined || v === null ? '' : typeof v === 'string' ? v.trim() : JSON.stringify(v));\nconst SUBJECTS = { english: 'English', mathematics: 'Mathematics', maths: 'Mathematics', math: 'Mathematics', 'computer-science': 'Computer Science', 'computer science': 'Computer Science' };\nconst subject = SUBJECTS[text(i.subject).toLowerCase()];\nif (!subject) throw new Error('Unknown or missing subject: \"' + text(i.subject) + '\"');\nconst student_id = text(i.userId || i.student_id);\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(student_id)) throw new Error('student_id must be the Supabase user UUID');\nconst grade = text(i.grade) || 'Grade 10';\nconst topic = text(i.topic);\nif (!topic) throw new Error('topic is required');\n// MCP sends arrays as JSON strings\nconst list = (v) => {\n  if (typeof v === 'string' && v.trim().startsWith('[')) { try { v = JSON.parse(v); } catch {} }\n  return Array.isArray(v) && v.every((x) => x && typeof x === 'object') ? v : [];\n};\nconst webQuestions = list(i.questions);\nconst webAnswers = list(i.answers);\nconst mode = text(i.mode).toLowerCase() === 'generate' ? 'generate' : 'submit';\nconst questionsText = webQuestions.length ? webQuestions.map((q, n) => 'Q' + (n + 1) + ' [' + (q.concept || topic) + ']: ' + q.question + ' | Correct answer: ' + q.correctAnswer).join('\\n') : text(i.questions);\nconst answersText = webAnswers.length ? webQuestions.map((q, n) => 'Q' + (n + 1) + ': ' + (webAnswers.find((a) => String(a.questionId) === String(q.id))?.answer ?? '(no answer)')).join('\\n') : text(i.answers);\nif (mode === 'submit' && (!questionsText || !answersText)) throw new Error('questions and answers are required to assess');\nreturn [{ json: { student_id, subject, grade, topic, mode, questions: questionsText, answers: answersText, webQuestions, webAnswers } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -500,
+        0
+      ],
+      "id": "658d293d-6de3-5a82-a8cf-c76b54d5336e",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8144e7f-6e6e-51ed-b04d-ec87065358e4",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "generate",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -260,
+        0
+      ],
+      "id": "0e202004-5af2-52ca-84ab-bf30d7852f0d",
+      "name": "Is Generate?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\nGrade: {{ $json.grade }}\nTopic: {{ $json.topic }}\n\nWrite exactly 5 multiple choice diagnostic questions.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You write diagnostic assessments for school students on Muallim AI. Use ONLY the given subject and topic. Mix easy, medium and hard questions suited to the grade. Each question has exactly four different options, correct_answer is the full text of one option (never a letter), and concept is the short name of the skill being tested. Verify every correct answer. Return only the structured output."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        0,
+        -200
+      ],
+      "id": "37584c34-3f58-55fb-aecd-64beef855162",
+      "name": "Generate Questions",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"question\": {\n            \"type\": \"string\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"correct_answer\": {\n            \"type\": \"string\"\n          },\n          \"explanation\": {\n            \"type\": \"string\"\n          },\n          \"concept\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"question\",\n          \"options\",\n          \"correct_answer\",\n          \"explanation\",\n          \"concept\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"questions\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        -20
+      ],
+      "id": "0a975f17-e428-5c75-bde5-a3512e42ed20",
+      "name": "Question Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const list = $input.first().json.output?.questions || [];\nconst questions = list.slice(0, 5).map((q, n) => {\n  const options = (q.options || []).map((o) => String(o).trim());\n  let answer = String(q.correct_answer ?? '').trim();\n  let match = options.find((o) => o.toLowerCase() === answer.toLowerCase());\n  if (!match && /^[A-D]$/i.test(answer)) match = options[answer.toUpperCase().charCodeAt(0) - 65];\n  if (!q.question || options.length !== 4 || new Set(options).size !== 4 || !match) throw new Error('Gemini returned an invalid assessment question ' + (n + 1));\n  return { id: String(n + 1), question: String(q.question), type: 'multiple-choice', options, correctAnswer: match, explanation: String(q.explanation || ''), concept: String(q.concept || '') };\n});\nif (questions.length !== 5) throw new Error('Gemini did not return 5 questions');\nreturn [{ json: { questions } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        -200
+      ],
+      "id": "7b944629-b49e-5a66-b0a8-ad541bf90962",
+      "name": "Format Questions"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Normalize Input').first().json;\nconst out = { ...($input.first().json.output || {}) };\n// When the app sends an answer key, the score is calculated here, not guessed by the AI\nif (input.webQuestions.length) {\n  const norm = (v) => String(v ?? '').trim().toLowerCase();\n  const correct = [], incorrect = [], strong = new Set(), weak = new Set();\n  for (const q of input.webQuestions) {\n    const given = input.webAnswers.find((a) => String(a.questionId) === String(q.id))?.answer ?? '';\n    const concept = q.concept || input.topic;\n    if (norm(given) === norm(q.correctAnswer)) { correct.push({ question: q.question, student_answer: given, feedback: 'Correct' }); strong.add(concept); }\n    else { incorrect.push({ question: q.question, student_answer: given, correct_answer: q.correctAnswer, explanation: q.explanation || '' }); weak.add(concept); }\n  }\n  out.correct_answers = correct;\n  out.incorrect_answers = incorrect;\n  out.weak_topics = [...weak];\n  out.strong_topics = [...strong].filter((c) => !weak.has(c));\n  out.score_percentage = Math.round((correct.length / input.webQuestions.length) * 100);\n}\nout.score_percentage = Math.min(100, Math.max(0, Number(out.score_percentage) || 0));\nfor (const k of ['correct_answers', 'incorrect_answers', 'strong_topics', 'weak_topics', 'recommended_next_steps']) out[k] = Array.isArray(out[k]) ? out[k] : [];\nreturn [{ json: { output: out } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        120
+      ],
+      "id": "8bd67f4d-86ba-5be9-9ea0-184639f8a934",
+      "name": "Score Answers"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Generate Questions",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Question Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Score Answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Is Generate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Generate?": {
+      "main": [
+        [
+          {
+            "node": "Generate Questions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Questions": {
+      "main": [
+        [
+          {
+            "node": "Format Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Answers": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Questions",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d7cfc343-a21a-43ea-8aad-bb44c27b6aef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00d5a84c160db5a48d8a53943f5f7daddf29131111f5abb5ebee36736ee26560"
+  },
+  "nodeGroups": [],
+  "id": "tqUMh6djnhhf3Fvq",
+  "tags": []
+}

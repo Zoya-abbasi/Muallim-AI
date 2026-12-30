@@ -1,0 +1,330 @@
+{
+  "name": "Muallim AI - Learning Plan Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "student_id"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "grade"
+            },
+            {
+              "name": "weak_topics"
+            },
+            {
+              "name": "strong_topics"
+            },
+            {
+              "name": "score_percentage"
+            },
+            {
+              "name": "learning_goal"
+            },
+            {
+              "name": "topic"
+            },
+            {
+              "name": "duration"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fba4ff99-ff32-416b-b597-5cec2040df0c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\nGrade: {{ $json.grade }}\nFocus topic: {{ $json.topic }}\nStrong topics: {{ $json.strong_topics }}\nWeak topics: {{ $json.weak_topics }}\nLatest assessment score: {{ $json.score_percentage }}\nLearning goal: {{ $json.learning_goal }}\nDuration: {{ $json.duration }}\n\nCreate a personalized {{ $json.subject }} learning plan with exactly {{ $json.days }} daily entries, numbered from day 1.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the Personalized Learning Plan Generator for Muallim AI.  Your task is to create a practical and personalized learning plan for school students.  Follow these rules:  1. Consider the student's subject, grade, assessment score, strong topics, weak topics, and learning goal. 2. Focus more on weak topics while maintaining strong topics. 3. Divide learning into manageable daily tasks. 4. Include concept explanations, practice exercises, revision, and short quizzes. 5. Adjust difficulty according to the student's grade and current knowledge. 6. Use simple, age-appropriate language. 7. Never overload the student with too many tasks. 8. Make the plan realistic and achievable.  Return: - Student overview - Learning objectives - Daily learning schedule - Topics to practice - Recommended exercises - Weekly progress targets - Revision strategy  Be accurate, encouraging, and educational."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        260,
+        0
+      ],
+      "id": "15dbe197-2419-4158-99df-668e24dbc415",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        208
+      ],
+      "id": "b28ea357-ee69-4d1c-946d-a674b39cc7c4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"learning_plan\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"duration\": {\n          \"type\": \"string\"\n        },\n        \"learning_objectives\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"daily_schedule\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"day\": {\n                \"type\": \"integer\"\n              },\n              \"topic\": {\n                \"type\": \"string\"\n              },\n              \"activity\": {\n                \"type\": \"string\"\n              },\n              \"practice_tasks\": {\n                \"type\": \"array\",\n                \"items\": {\n                  \"type\": \"string\"\n                }\n              }\n            },\n            \"required\": [\n              \"day\",\n              \"topic\",\n              \"activity\",\n              \"practice_tasks\"\n            ]\n          }\n        },\n        \"recommended_exercises\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"weekly_progress_targets\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        },\n        \"revision_strategy\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"duration\",\n        \"learning_objectives\",\n        \"daily_schedule\",\n        \"recommended_exercises\",\n        \"weekly_progress_targets\",\n        \"revision_strategy\"\n      ]\n    }\n  },\n  \"required\": [\n    \"learning_plan\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "177b7921-7d4c-4137-a4a6-de2885acc4d9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        416
+      ],
+      "id": "201e809e-ee41-45f1-96a9-1ecef6ef01df",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "learning_plans",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "student_id",
+              "fieldValue": "={{ $('Normalize Input').first().json.student_id }}"
+            },
+            {
+              "fieldId": "subject",
+              "fieldValue": "={{ $('Normalize Input').first().json.subject }}"
+            },
+            {
+              "fieldId": "duration",
+              "fieldValue": "={{ $json.duration }}"
+            },
+            {
+              "fieldId": "learning_objectives",
+              "fieldValue": "={{ $json.learning_objectives }}"
+            },
+            {
+              "fieldId": "daily_schedule",
+              "fieldValue": "={{ $json.daily_schedule }}"
+            },
+            {
+              "fieldId": "recommended_exercises",
+              "fieldValue": "={{ $json.recommended_exercises }}"
+            },
+            {
+              "fieldId": "weekly_progress_targets",
+              "fieldValue": "={{ $json.weekly_progress_targets }}"
+            },
+            {
+              "fieldId": "revision_strategy",
+              "fieldValue": "={{ $json.revision_strategy }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        760,
+        0
+      ],
+      "id": "785a517c-18d1-499a-bcca-d8e7c52f5591",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "cXhtQBwHe8TTkPDS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e5c0cf85-df90-513e-a3d4-d2baa5f30929",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -160
+      ],
+      "id": "c1fb6753-c15e-5093-b076-63d9da9ab44b",
+      "name": "Webhook",
+      "webhookId": "e5c0cf85-df90-513e-a3d4-d2baa5f30929"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst i = raw.body ?? raw; // Webhook data is inside body; sub-workflow data is not\nconst text = (v) => (v === undefined || v === null ? '' : typeof v === 'string' ? v.trim() : JSON.stringify(v));\nconst SUBJECTS = { english: 'English', mathematics: 'Mathematics', maths: 'Mathematics', math: 'Mathematics', 'computer-science': 'Computer Science', 'computer science': 'Computer Science' };\nconst subject = SUBJECTS[text(i.subject).toLowerCase()];\nif (!subject) throw new Error('Unknown or missing subject: \"' + text(i.subject) + '\"');\nconst student_id = text(i.userId || i.student_id);\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(student_id)) throw new Error('student_id must be the Supabase user UUID');\nconst grade = text(i.grade) || 'Grade 10';\nconst join = (v) => (Array.isArray(v) ? v.join(', ') : text(v));\nconst topic = text(i.topic);\nconst duration = text(i.duration) || '1 week';\nconst days = Math.min(28, (parseInt(duration, 10) || 1) * 7);\nconst score = text(i.score_percentage ?? i.scorePercentage);\nreturn [{ json: { student_id, subject, grade, topic, duration, days,\n  weak_topics: join(i.weak_topics ?? i.weakTopics) || topic || 'not assessed yet',\n  strong_topics: join(i.strong_topics ?? i.strongTopics) || 'not assessed yet',\n  score_percentage: score === '' ? 'not assessed yet' : score + '%',\n  learning_goal: text(i.learning_goal || i.goals) || 'Improve in ' + (topic || subject) } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "35ffcc63-d7eb-59e5-a14b-991df92d957a",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $input.first().json.output?.learning_plan;\nif (!p || !Array.isArray(p.daily_schedule) || !p.daily_schedule.length) throw new Error('Gemini returned an empty learning plan');\nreturn [{ json: { ...p, duration: $('Normalize Input').first().json.duration } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "e404a879-c8a4-5ce2-90c4-c41ddce18dcb",
+      "name": "Validate Plan"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Validate Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Plan": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5a12596e-cfe4-4a4e-bddd-64bf3b5b5e62",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00d5a84c160db5a48d8a53943f5f7daddf29131111f5abb5ebee36736ee26560"
+  },
+  "nodeGroups": [],
+  "id": "ocTQTHqxaNmQ10Dh",
+  "tags": []
+}

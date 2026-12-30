@@ -1,0 +1,326 @@
+{
+  "name": "Muallim AI - Practice Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "student_id"
+            },
+            {
+              "name": "subject"
+            },
+            {
+              "name": "grade"
+            },
+            {
+              "name": "topic"
+            },
+            {
+              "name": "difficulty"
+            },
+            {
+              "name": "question_type"
+            },
+            {
+              "name": "number_of_questions"
+            },
+            {
+              "name": "weak_topics"
+            },
+            {
+              "name": "previous_questions"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        112
+      ],
+      "id": "cb5b49a0-9223-48f7-beb1-951f436fcd7b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\nGrade: {{ $json.grade }}\nTopic: {{ $json.topic }}\nDifficulty: {{ $json.difficulty }}\nQuestion type: {{ $json.question_type }}\nNumber of questions: {{ $json.number_of_questions }}\nWeak topics: {{ $json.weak_topics }}\n\nFormat rule: {{ $json.rules }}\n\nPreviously asked questions (do not repeat or lightly reword any of them):\n{{ $json.previous_questions }}\n\nGenerate exactly {{ $json.number_of_questions }} {{ $json.subject }} questions about \"{{ $json.topic }}\".",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the practice question engine for Muallim AI, a learning platform for school students.\n\nRules:\n1. Write questions ONLY for the subject given in the request and ONLY about the given topic. Never switch to another subject.\n2. Mathematics means mathematical reasoning and calculation. English means English language or literature skills. Computer Science means computing concepts; use a programming language only if the topic needs it.\n3. Follow the Format rule in the request exactly. It overrides any habit of writing multiple choice.\n4. Match the grade and difficulty.\n5. Every question must be different. Check each correct answer by solving the question yourself before returning it.\n6. Give a short, clear explanation for every answer.\nReturn only the structured output."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "01212a8d-ba80-4078-9383-b4e47bd2b2bd",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        192
+      ],
+      "id": "2bd6281b-32f6-4512-b614-93e0a0102e4c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"question_id\": {\n            \"type\": \"integer\"\n          },\n          \"question\": {\n            \"type\": \"string\"\n          },\n          \"type\": {\n            \"type\": \"string\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"correct_answer\": {\n            \"type\": \"string\"\n          },\n          \"explanation\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"question_id\",\n          \"question\",\n          \"type\",\n          \"options\",\n          \"correct_answer\",\n          \"explanation\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"questions\"\n  ]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        208
+      ],
+      "id": "b7784cb1-3896-4eb7-9dbe-5cf7262ab058",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        304
+      ],
+      "id": "85f18d4b-ca21-4781-93ee-57109882ea3a",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y5un5izQS2ICTwOp",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "practice_records",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "student_id",
+              "fieldValue": "={{ $('Normalize Input').first().json.student_id }}"
+            },
+            {
+              "fieldId": "subject",
+              "fieldValue": "={{ $('Normalize Input').first().json.subject }}"
+            },
+            {
+              "fieldId": "grade",
+              "fieldValue": "={{ $('Normalize Input').first().json.grade }}"
+            },
+            {
+              "fieldId": "topic",
+              "fieldValue": "={{ $('Normalize Input').first().json.topic }}"
+            },
+            {
+              "fieldId": "difficulty",
+              "fieldValue": "={{ $('Normalize Input').first().json.difficulty }}"
+            },
+            {
+              "fieldId": "question_type",
+              "fieldValue": "={{ $('Normalize Input').first().json.question_type }}"
+            },
+            {
+              "fieldId": "questions",
+              "fieldValue": "={{ $json.questions }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        750,
+        0
+      ],
+      "id": "1b996042-abd3-4b1a-8c62-f1924ddeb935",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "cXhtQBwHe8TTkPDS",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3118ec3c-5e3d-4fd5-b016-97d56fd1e8bc",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        -128
+      ],
+      "id": "12f0974f-3b5f-4056-b15a-861fdabbbca3",
+      "name": "Webhook",
+      "webhookId": "3118ec3c-5e3d-4fd5-b016-97d56fd1e8bc"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst i = raw.body ?? raw; // Webhook data is inside body; sub-workflow data is not\nconst text = (v) => (v === undefined || v === null ? '' : typeof v === 'string' ? v.trim() : JSON.stringify(v));\nconst SUBJECTS = { english: 'English', mathematics: 'Mathematics', maths: 'Mathematics', math: 'Mathematics', 'computer-science': 'Computer Science', 'computer science': 'Computer Science' };\nconst subject = SUBJECTS[text(i.subject).toLowerCase()];\nif (!subject) throw new Error('Unknown or missing subject: \"' + text(i.subject) + '\"');\nconst student_id = text(i.userId || i.student_id);\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(student_id)) throw new Error('student_id must be the Supabase user UUID');\nconst grade = text(i.grade) || 'Grade 10';\nconst topic = text(i.topic);\nif (!topic) throw new Error('topic is required');\nconst d = text(i.difficulty).toLowerCase() || 'medium';\nconst difficulty = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[d];\nif (!difficulty) throw new Error('difficulty must be Easy, Medium or Hard');\nconst t = text(i.questionType || i.question_type).toLowerCase().replace(/[^a-z]/g, '') || 'multiplechoice';\nconst question_type = { multiplechoice: 'multiple-choice', mcq: 'multiple-choice', shortanswer: 'short-answer', written: 'short-answer', truefalse: 'true-false' }[t];\nif (!question_type) throw new Error('question_type must be multiple-choice, short-answer or true-false');\nconst number_of_questions = Math.min(10, Math.max(1, parseInt(i.number_of_questions, 10) || 5));\nconst rules = {\n  'multiple-choice': 'Every question is Multiple Choice: exactly four different options, and correct_answer is the full text of one option (not a letter).',\n  'short-answer': 'Every question is Short Answer: the student writes the answer. options MUST be an empty array. correct_answer is a short reference answer. Never write \"which of the following\".',\n  'true-false': 'Every question is True/False: question is a single statement (not a question). options MUST be an empty array. correct_answer is exactly \"True\" or \"False\". Mix true and false statements.'\n}[question_type];\nconst earlier = i.previousQuestions ?? i.previous_questions;\nconst prev = Array.isArray(earlier) ? earlier.join('\\n') : text(earlier);\nreturn [{ json: { student_id, subject, grade, topic, difficulty, question_type, number_of_questions, rules, weak_topics: text(i.weak_topics) || 'none', previous_questions: prev.slice(0, 4000) || 'none' } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "156c99ee-d7dd-5b76-9f9d-5ea9f5b1a4fe",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Normalize Input').first().json;\nconst out = $input.first().json.output || {};\nconst list = Array.isArray(out.questions) ? out.questions : [];\nconst type = input.question_type;\nconst questions = list.slice(0, input.number_of_questions).map((q, n) => {\n  const question = String(q.question ?? '').trim();\n  let answer = String(q.correct_answer ?? '').trim();\n  let options = [];\n  const fail = (why) => { throw new Error('Gemini returned an invalid ' + type + ' question ' + (n + 1) + ': ' + why); };\n  if (!question || !answer) fail('empty question or answer');\n  if (type === 'multiple-choice') {\n    options = (q.options || []).map((o) => String(o).trim());\n    if (options.length !== 4 || new Set(options).size !== 4) fail('needs four different options');\n    let match = options.find((o) => o.toLowerCase() === answer.toLowerCase());\n    if (!match && /^[A-D]$/i.test(answer)) match = options[answer.toUpperCase().charCodeAt(0) - 65];\n    if (!match) fail('correct answer is not one of the options');\n    answer = match;\n  } else if (type === 'true-false') {\n    if (!/^(true|false)\\.?$/i.test(answer)) fail('answer must be True or False');\n    answer = answer.toLowerCase().startsWith('t') ? 'True' : 'False';\n  }\n  return { question_id: n + 1, question, type, options, correct_answer: answer, explanation: String(q.explanation ?? '').trim() };\n});\nif (questions.length !== input.number_of_questions) throw new Error('Gemini returned ' + questions.length + ' questions instead of ' + input.number_of_questions);\nreturn [{ json: { questions } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "id": "12a38ee7-721b-53ac-8445-f4e2322c86cb",
+      "name": "Validate Questions"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Validate Questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Questions": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2215d416-3e26-4afe-85b3-7b7861754f62",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00d5a84c160db5a48d8a53943f5f7daddf29131111f5abb5ebee36736ee26560"
+  },
+  "nodeGroups": [],
+  "id": "J4DZNPNmTbK57NJo",
+  "tags": []
+}
